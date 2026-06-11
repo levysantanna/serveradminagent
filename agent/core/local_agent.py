@@ -50,7 +50,7 @@ For information: Just provide the answer directly
 
 Be concise and practical. Focus on solving the task efficiently."""
 
-    def __init__(self, model: str = "codellama:7b-instruct-q4_K_M",
+    def __init__(self, model: str = "deepseek-coder:6.7b-instruct-q4_K_M",
                  ollama_host: str = "http://localhost:11434"):
         """
         Initialize local agent

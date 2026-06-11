@@ -27,6 +27,7 @@ class TaskClassification:
     confidence: float  # 0.0 to 1.0
     reasoning: str
     recommended_agent: Literal["local", "claude", "hybrid"]
+    recommended_model: str  # Specific model name
     estimated_tokens: int
 
 
@@ -35,6 +36,13 @@ class TaskRouter:
     Intelligent router that classifies task complexity
     and decides which agent to use
     """
+
+    # Available models by tier
+    MODELS = {
+        "fast": "phi3.5:3.8b-mini-instruct-q4_K_M",      # Ultra-fast, simple tasks
+        "balanced": "deepseek-coder:6.7b-instruct-q4_K_M",  # Best for sysadmin
+        "fallback": "codellama:7b-instruct-q4_K_M",      # If DeepSeek unavailable
+    }
 
     # Keywords indicating simple tasks
     SIMPLE_KEYWORDS = [
@@ -93,24 +101,28 @@ class TaskRouter:
         if critical_score > 0:
             complexity = TaskComplexity.CRITICAL
             agent = "claude"
+            model = "claude-code-api"
             confidence = 0.95
             reasoning = f"Critical operation detected: requires human approval"
 
         elif complex_score >= 2 or (has_question and complex_score >= 1):
             complexity = TaskComplexity.COMPLEX
             agent = "claude"
+            model = "claude-code-api"
             confidence = 0.85
             reasoning = f"Complex analysis required: {complex_score} complex indicators"
 
         elif complex_score == 1 or (simple_score > 0 and resource_mentions > 2):
             complexity = TaskComplexity.MODERATE
             agent = "hybrid"
+            model = self.MODELS["balanced"]  # DeepSeek Coder
             confidence = 0.7
             reasoning = f"Moderate complexity: will try local first, fallback to Claude"
 
         elif simple_score >= 2 or (simple_score == 1 and not has_question):
             complexity = TaskComplexity.SIMPLE
             agent = "local"
+            model = self.MODELS["fast"]  # Phi-3.5 Mini (fastest)
             confidence = 0.9
             reasoning = f"Simple operation: {simple_score} simple indicators"
 
@@ -118,6 +130,7 @@ class TaskRouter:
             # Default to moderate if unclear
             complexity = TaskComplexity.MODERATE
             agent = "hybrid"
+            model = self.MODELS["balanced"]
             confidence = 0.6
             reasoning = "Unclear complexity: using hybrid approach"
 
@@ -129,6 +142,7 @@ class TaskRouter:
             confidence=confidence,
             reasoning=reasoning,
             recommended_agent=agent,
+            recommended_model=model,
             estimated_tokens=estimated_tokens
         )
 
@@ -185,6 +199,7 @@ if __name__ == "__main__":
         print(f"\nTask: {task}")
         print(f"  Complexity: {result.complexity.value}")
         print(f"  Agent: {result.recommended_agent}")
+        print(f"  Model: {result.recommended_model}")
         print(f"  Confidence: {result.confidence:.0%}")
         print(f"  Reasoning: {result.reasoning}")
         print(f"  Est. Tokens: {result.estimated_tokens}")
