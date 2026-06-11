@@ -13,6 +13,22 @@ Replace repetitive sysadmin tasks with an intelligent agent that:
 - 📚 **Learns** from actions and builds runbooks
 - 💰 **Cost-effective** by minimizing API calls
 
+## 🆚 vs OpenCode.ai
+
+| Feature | OpenCode.ai | ServerAdminAgent |
+|---------|-------------|------------------|
+| **Focus** | Code development | **SRE/DevOps/Sysadmin** |
+| **Target** | Developers writing code | **Infrastructure operators** |
+| **Distribution** | 75+ model providers | **Auto-discovered k8s pods** |
+| **Scaling** | Client-side | **Kubernetes distributed** |
+| **Use Case** | IDE code completion | **kubectl, ssh, ansible, GitOps** |
+| **Auto-Discovery** | ❌ Manual config | **✅ Zero-config k8s discovery** |
+| **Load Balancing** | ❌ Client picks | **✅ OpenMosix-style automatic** |
+| **Offline** | ✅ Local models | **✅ Local models + distributed** |
+| **Auto-Healing** | ❌ N/A | **✅ Infrastructure self-healing** |
+
+**TL;DR**: OpenCode.ai is for **writing code**. ServerAdminAgent is for **managing infrastructure** with distributed AI across Kubernetes clusters.
+
 ## 🏗️ Architecture
 
 ```
